@@ -1,16 +1,14 @@
-# Sources
-
-## Scraping XML
+# Scraping XML
 
 When the website you want to monitor exposes a standard **RSS 2.0** feed, set the source's **Format** to `XML` and provide the feed URL. No extra configuration is needed: FeedWatch reads each `<item>` inside the feed's `<channel>` and extracts the `<title>`, `<link>` and `<pubDate>` fields out of the box.
 
 This is the recommended format whenever a feed is available — it is faster, more reliable and does not break when the site's HTML changes.
 
-## Scraping HTML
+# Scraping HTML
 
 When a website does not provide an RSS/Atom feed, FeedWatch can still collect its articles by **scraping the HTML page** with XPath selectors. The rest of this section explains the four selector fields shown on a source's form when its **Format** is set to `HTML`, and walks through a complete real-world example.
 
-### When to use HTML scraping
+## When to use HTML scraping
 
 Use the `HTML` format when:
 
@@ -19,7 +17,7 @@ Use the `HTML` format when:
 
 If a usable feed exists, prefer the `XML` format (see above).
 
-### The four selector fields
+## The four selector fields
 
 Every HTML source must define three XPath selectors, plus an optional fourth one:
 
@@ -35,11 +33,11 @@ Two important rules:
 1. **All selectors are XPath expressions** — not CSS selectors. `article.article-card` will not work; you need the XPath equivalent (see below).
 2. **Title, link and published-at selectors are evaluated relative to the container.** Always start them with `.//` so they only match descendants of the current item — never `//`, which would search the whole document.
 
-### A short XPath primer
+## A short XPath primer
 
 Below are the patterns you will use 95 % of the time. They are enough to scrape most blogs and news sites.
 
-#### Match an element by tag
+### Match an element by tag
 
 ```
 .//article
@@ -47,7 +45,7 @@ Below are the patterns you will use 95 % of the time. They are enough to scrape 
 
 Matches every `<article>` descendant of the current node.
 
-#### Match an element by class
+### Match an element by class
 
 CSS lets you write `article.article-card`. In XPath there is no direct class syntax, so the safe pattern is:
 
@@ -57,7 +55,7 @@ CSS lets you write `article.article-card`. In XPath there is no direct class syn
 
 The wrapping spaces and `normalize-space` are what make it robust: they ensure you match the exact class name `article-card` and not, say, `article-card-title` or `featured-article-card`. Use the same pattern for any tag — just swap `article` and `article-card`.
 
-#### Combine selectors (descendants)
+### Combine selectors (descendants)
 
 CSS `h2.article-card-title a` becomes:
 
@@ -67,7 +65,7 @@ CSS `h2.article-card-title a` becomes:
 
 The `//` between the two parts means "any descendant," equivalent to the space in CSS.
 
-#### Extract an attribute
+### Extract an attribute
 
 To grab an attribute's value rather than an element's text, append `/@attribute-name`:
 
@@ -78,7 +76,7 @@ To grab an attribute's value rather than an element's text, append `/@attribute-
 
 This is what you need for **Item link** (you want the `href`, not the link's text) and usually for **Item published at** (the `datetime` attribute of a `<time>` tag).
 
-#### Filter by attribute value
+### Filter by attribute value
 
 ```
 .//time[@itemprop="datePublished"]
@@ -86,7 +84,7 @@ This is what you need for **Item link** (you want the `href`, not the link's tex
 
 Useful when several elements of the same tag exist and you need to disambiguate.
 
-### Complete example — Korben.info
+## Complete example — Korben.info
 
 Given the following HTML on a Korben.info listing page:
 
@@ -130,7 +128,7 @@ What each one does:
 - **Link** descends from that same `<h2>` into the `<a>` tag and grabs the `href` **attribute** — the absolute article URL.
 - **Published at** picks the `datetime` attribute of the `<time itemprop="datePublished">` element. The value is ISO 8601, which FeedWatch parses natively.
 
-### Tips and common pitfalls
+## Tips and common pitfalls
 
 - **Always start with `.//`**, not `//`. A leading `//` would scan the whole page on every iteration and may pull values from other articles.
 - **Use the `contains(concat(...))` pattern for classes.** A naive `@class="article-card"` will fail as soon as the element has a second class (e.g. `article-card focused`).
